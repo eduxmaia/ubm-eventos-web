@@ -2,6 +2,7 @@ import { Routes, Route } from "react-router";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import EventoDetalhe from "./pages/EventoDetalhe";
+import NovoEvento from "./pages/NovoEvento";
 import Sobre from "./pages/Sobre";
 import NaoEncontrado from "./pages/NaoEncontrado";
 import "./App.css";
@@ -12,6 +13,8 @@ function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} /> {/* "/" */}
         <Route path="/eventos/:id" element={<EventoDetalhe />} />
+        {/* NOVO (Aula 9): o formulário de cadastro */}
+        <Route path="/eventos/novo" element={<NovoEvento />} />
         <Route path="/sobre" element={<Sobre />} />
         <Route path="*" element={<NaoEncontrado />} /> {/* o "senão" */}
       </Route>
@@ -20,4 +23,3 @@ function App() {
 }
 
 export default App;
-

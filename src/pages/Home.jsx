@@ -21,7 +21,7 @@ function Home() {
         try {
             const resposta = await axios.get("http://localhost:3001/eventos");
             setEventos(resposta.data);
-        } catch (excecao) {
+        } catch {
             setErro(true);
         } finally {
             setCarregando(false);
@@ -29,7 +29,21 @@ function Home() {
     }
 
     useEffect(() => {
-        carregarEventos();
+        let ignorar = false;
+        async function carregar() {
+            try {
+                const resposta = await axios.get("http://localhost:3001/eventos");
+                if (!ignorar) setEventos(resposta.data);
+            } catch {
+                if (!ignorar) setErro(true);
+            } finally {
+                if (!ignorar) setCarregando(false);
+            }
+        }
+        carregar();
+        return () => {
+            ignorar = true;
+        };
     }, []);
 
     const eventosFiltrados = eventos.filter((evento) =>
