@@ -30,8 +30,13 @@ function Layout() {
                 {/* ALTERADO (Aula 12, Etapa 3): só o ADMIN vê o que só ele pode fazer.
                     usuario?.perfil: o ?. evita o erro quando usuario é null (visitante) */}
                 {usuario?.perfil === "ADMIN" && (
-                    <NavLink to="/eventos/novo">Novo evento</NavLink>
+                    <>
+                        <NavLink to="/eventos/novo">Novo evento</NavLink>
+                        <NavLink to="/admin">Painel</NavLink> {/* NOVO (Etapa 4) */}
+                    </>
                 )}
+                {/* NOVO (Aula 12, Etapa 4): qualquer perfil logado tem as suas inscrições */}
+                {usuario && <NavLink to="/minhas-inscricoes">Minhas inscrições</NavLink>}
                 <NavLink to="/sobre">Sobre</NavLink>
 
                 {/* NOVO (Aula 12): a área da sessão, à direita do menu.

@@ -19,3 +19,10 @@ export async function buscarUsuarioLogado() {
   const resposta = await api.get("/me");
   return resposta.data;
 }
+
+// NOVO (Aula 12, Etapa 4): GET /me/inscricoes (o desafio da Aula 11)
+// -> [{ id, criadaEm, evento: { id, titulo, data, local } }]
+export async function listarMinhasInscricoes() {
+  const resposta = await api.get("/me/inscricoes");
+  return resposta.data;
+}
