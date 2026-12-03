@@ -1,7 +1,7 @@
 
 import { useEffect, useState } from "react";
 import { useSearchParams } from "react-router";
-import axios from "axios";
+import { listarEventos } from "../servicos/eventos"; // ALTERADO (Aula 10)
 
 
 import EventoCard from "../components/EventoCard";
@@ -19,8 +19,7 @@ function Home() {
         setCarregando(true);
 
         try {
-            const resposta = await axios.get("http://localhost:3001/eventos");
-            setEventos(resposta.data);
+            setEventos(await listarEventos()); // ALTERADO (Aula 10): o serviço
         } catch {
             setErro(true);
         } finally {
@@ -32,8 +31,8 @@ function Home() {
         let ignorar = false;
         async function carregar() {
             try {
-                const resposta = await axios.get("http://localhost:3001/eventos");
-                if (!ignorar) setEventos(resposta.data);
+                const dados = await listarEventos();
+                if (!ignorar) setEventos(dados);
             } catch {
                 if (!ignorar) setErro(true);
             } finally {

@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
-import axios from "axios";
+// ALTERADO (Aula 10): as duas funções do serviço no lugar do axios
+import { buscarEvento, excluirEvento } from "../servicos/eventos";
 function EventoDetalhe() {
     const { id } = useParams(); // /eventos/3 -> id === "3" (string!)
     // UM objeto, não uma lista: antes de chegar, não existe -> null
@@ -12,9 +13,8 @@ function EventoDetalhe() {
     useEffect(() => {
         async function carregarEvento() {
             try {
-                // o id da URL entra no endereço da API
-                const resposta = await axios.get(`http://localhost:3001/eventos/${id}`);
-                setEvento(resposta.data);
+                // ALTERADO (Aula 10): o serviço monta a URL e devolve o evento
+                setEvento(await buscarEvento(id));
             } catch {
                 // API fora do ar OU id inexistente (404): os dois caem aqui
                 setErro(true);
@@ -36,7 +36,7 @@ function EventoDetalhe() {
         setExcluindo(true); // desabilita o botão: evita dois DELETE seguidos
         try {
             // 204: o evento foi apagado (a resposta não tem corpo)
-            await axios.delete(`http://localhost:3001/eventos/${id}`);
+            await excluirEvento(id); // ALTERADO (Aula 10): o serviço
             navigate("/"); // volta à lista; o card já não existe
         } catch {
             // 404 (apagado em outra aba) ou API fora do ar

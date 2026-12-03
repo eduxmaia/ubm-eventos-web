@@ -1,7 +1,7 @@
 // src/pages/NovoEvento.jsx — o formulário de cadastro (/eventos/novo)
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import axios from "axios";
+import { criarEvento } from "../servicos/eventos"; // ALTERADO (Aula 10)
 
 // as opções do select: os mesmos tipos que a API aceita
 const TIPOS = [
@@ -48,13 +48,14 @@ function NovoEvento() {
     setErros([]);
     try {
       // o corpo do POST: o contrato pede data dd/mm/aaaa e vagas NÚMERO
-      const resposta = await axios.post("http://localhost:3001/eventos", {
+      // ALTERADO (Aula 10): o serviço faz o POST e devolve o evento criado
+      const criado = await criarEvento({
         ...form,
         data: paraDataBr(form.data),
         vagas: Number(form.vagas), // o input devolve texto: "30" -> 30
       });
       // 201: a API devolveu o evento criado, já com o id do banco
-      navigate(`/eventos/${resposta.data.id}`);
+      navigate(`/eventos/${criado.id}`);
     } catch (erro) {
       if (erro.response?.status === 400) {
         setErros(erro.response.data.detalhes); // a lista do servidor

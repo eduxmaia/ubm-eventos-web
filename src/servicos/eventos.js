@@ -1,0 +1,27 @@
+// src/servicos/eventos.js — uma função para cada conversa com a API
+// As páginas pedem "listar", "buscar", "criar", "excluir"... e não sabem
+// de URLs nem de axios: isso fica aqui, num lugar só.
+import { api } from "./api";
+
+// GET /eventos -> a lista de eventos
+export async function listarEventos() {
+  const resposta = await api.get("/eventos");
+  return resposta.data;
+}
+
+// GET /eventos/:id -> um evento
+export async function buscarEvento(id) {
+  const resposta = await api.get(`/eventos/${id}`);
+  return resposta.data;
+}
+
+// POST /eventos -> o evento criado, já com o id do banco
+export async function criarEvento(evento) {
+  const resposta = await api.post("/eventos", evento);
+  return resposta.data;
+}
+
+// DELETE /eventos/:id -> 204, não há nada a devolver
+export async function excluirEvento(id) {
+  await api.delete(`/eventos/${id}`);
+}
