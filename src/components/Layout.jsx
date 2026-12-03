@@ -33,14 +33,24 @@ function Layout() {
 
                 {/* NOVO (Aula 12): a área da sessão, à direita do menu.
                     Enquanto a sessão é conferida, não mostra nada (evita o "pisca") */}
-                {!carregando && usuario && (
+                {!carregando && (
                     <div className="sessao">
-                        <span className="sessao-usuario">
-                            Olá, {usuario.nome} <small>{usuario.perfil}</small>
-                        </span>
-                        <button type="button" className="sessao-sair" onClick={encerrarSessao}>
-                            Sair
-                        </button>
+                        {usuario ? (
+                            <>
+                                <span className="sessao-usuario">
+                                    Olá, {usuario.nome} <small>{usuario.perfil}</small>
+                                </span>
+                                <button type="button" className="sessao-sair" onClick={encerrarSessao}>
+                                    Sair
+                                </button>
+                            </>
+                        ) : (
+                            <>
+                                {/* NOVO (Aula 12, Etapa 2): o visitante vê as portas de entrada */}
+                                <NavLink to="/login">Entrar</NavLink>
+                                <NavLink to="/cadastro">Criar conta</NavLink>
+                            </>
+                        )}
                     </div>
                 )}
             </nav>

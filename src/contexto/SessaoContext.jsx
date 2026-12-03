@@ -1,7 +1,7 @@
 // src/contexto/SessaoContext.jsx — quem está logado, para o portal inteiro (NOVO, Aula 12)
 import { createContext, useContext, useEffect, useState } from "react";
 import { lerToken, guardarToken, apagarToken } from "../servicos/api";
-import { login, buscarUsuarioLogado } from "../servicos/conta";
+import { login, registrar, buscarUsuarioLogado } from "../servicos/conta";
 
 // 1. o CONTEXTO: um "canal" que atravessa a árvore de componentes.
 // null é o valor de quem lê o canal FORA do provedor (um erro de montagem)
@@ -46,8 +46,15 @@ export function SessaoProvider({ children }) {
     setUsuario(null);
   }
 
+  // NOVO (Aula 12, Etapa 2): cadastra (sempre ALUNO) e já entra com a mesma senha.
+  // Se o cadastro falhar (400, 409), o erro sobe e o login nem é tentado
+  async function cadastrar(dados) {
+    await registrar(dados);
+    return entrar(dados.email, dados.senha);
+  }
+
   // o que o canal transmite: dados (usuario, carregando) e ações (entrar, sair)
-  const valor = { usuario, carregando, entrar, sair };
+  const valor = { usuario, carregando, entrar, cadastrar, sair };
 
   // React 19: o próprio contexto é o componente provedor
   // (nas versões anteriores: <SessaoContext.Provider value={valor}>)
