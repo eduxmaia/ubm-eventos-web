@@ -270,3 +270,34 @@
   border-radius: 8px;
   color: #7a4f0a;
 }
+
+/* ================= DESAFIO (Aula 10) ================= */
+/* a lista de inscritos: mesma moldura da seção de inscrição */
+.inscritos {
+  max-width: 560px;
+  margin: 0 0 24px;
+  padding-top: 16px;
+  border-top: 1px solid #e2e8f0;
+}
+
+.inscritos h3 {
+  margin: 0 0 8px;
+  color: #1e2761;
+}
+
+/* a numeração da <ol> conta a ordem de inscrição */
+.inscritos ol {
+  margin: 0;
+  padding-left: 24px;
+  color: #334155;
+}
+
+.inscritos li {
+  padding: 2px 0;
+}
+
+/* lista vazia: um texto discreto, não um erro */
+.inscritos p {
+  margin: 0;
+  color: #64748b;
+}

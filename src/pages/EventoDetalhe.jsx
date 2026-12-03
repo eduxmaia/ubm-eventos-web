@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 // ALTERADO (Aula 10): as duas funções do serviço no lugar do axios
-import { buscarEvento, excluirEvento } from "../servicos/eventos";
+import { buscarEvento, excluirEvento, listarInscritos } from "../servicos/eventos";
 import FormularioInscricao from "../components/FormularioInscricao"; // NOVO (Aula 10)
 function EventoDetalhe() {
     const { id } = useParams(); // /eventos/3 -> id === "3" (string!)
@@ -10,12 +10,14 @@ function EventoDetalhe() {
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(false);
     const [excluindo, setExcluindo] = useState(false); // trava o botão durante o DELETE
+    const [inscritos, setInscritos] = useState([]); // DESAFIO (Aula 10): quem já se inscreveu
     const navigate = useNavigate(); // navegar por código depois de excluir
     useEffect(() => {
         async function carregarEvento() {
             try {
                 // ALTERADO (Aula 10): o serviço monta a URL e devolve o evento
                 setEvento(await buscarEvento(id));
+                setInscritos(await listarInscritos(id));
             } catch {
                 // API fora do ar OU id inexistente (404): os dois caem aqui
                 setErro(true);
@@ -47,13 +49,20 @@ function EventoDetalhe() {
     }
 
     // NOVO (Aula 10): o formulário chama esta função quando a API responde 201
-    function registrarInscricao() {
+    async function registrarInscricao() { // DESAFIO (Aula 10): agora async
         // forma funcional do set: o novo evento é calculado a partir do ANTERIOR
         setEvento((anterior) => ({
             ...anterior,
             inscritos: anterior.inscritos + 1,
             vagasRestantes: anterior.vagasRestantes - 1,
         }));
+        // DESAFIO (Aula 10): relê a lista na API — o nome novo aparece sem F5
+        try {
+            setInscritos(await listarInscritos(id));
+        } catch {
+            // a inscrição já foi gravada; se a releitura falhar, a lista
+            // continua como estava até o próximo F5
+        }
     }
 
     if (carregando) {
@@ -88,6 +97,20 @@ function EventoDetalhe() {
                     esgotado={evento.vagasRestantes <= 0}
                     aoInscrever={registrarInscricao}
                 />
+            </section>
+
+            {/* DESAFIO (Aula 10): quem já se inscreveu — só nomes, sem e-mails */}
+            <section className="inscritos">
+                <h3>Inscritos ({inscritos.length})</h3>
+                {inscritos.length > 0 ? (
+                    <ol>
+                        {inscritos.map((inscrito) => (
+                            <li key={inscrito.id}>{inscrito.nome}</li>
+                        ))}
+                    </ol>
+                ) : (
+                    <p>Ninguém se inscreveu ainda.</p>
+                )}
             </section>
 
             {/* NOVO (desafio da Aula 9): exclusão pelo portal */}

@@ -31,3 +31,9 @@ export async function inscrever(eventoId, inscricao) {
   const resposta = await api.post(`/eventos/${eventoId}/inscricoes`, inscricao);
   return resposta.data;
 }
+
+// DESAFIO (Aula 10): GET /eventos/:id/inscricoes -> [{ id, nome, criadaEm }]
+export async function listarInscritos(eventoId) {
+  const resposta = await api.get(`/eventos/${eventoId}/inscricoes`);
+  return resposta.data;
+}
