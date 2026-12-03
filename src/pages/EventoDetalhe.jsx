@@ -3,6 +3,7 @@ import { useNavigate, useParams, Link } from "react-router";
 // ALTERADO (Aula 10): as duas funções do serviço no lugar do axios
 import { buscarEvento, excluirEvento, listarInscritos } from "../servicos/eventos";
 import FormularioInscricao from "../components/FormularioInscricao"; // NOVO (Aula 10)
+import { useSessao } from "../contexto/SessaoContext"; // NOVO (Aula 12)
 function EventoDetalhe() {
     const { id } = useParams(); // /eventos/3 -> id === "3" (string!)
     // UM objeto, não uma lista: antes de chegar, não existe -> null
@@ -12,6 +13,7 @@ function EventoDetalhe() {
     const [excluindo, setExcluindo] = useState(false); // trava o botão durante o DELETE
     const [inscritos, setInscritos] = useState([]); // DESAFIO (Aula 10): quem já se inscreveu
     const navigate = useNavigate(); // navegar por código depois de excluir
+    const { usuario } = useSessao(); // NOVO (Aula 12): quem está vendo a página?
     useEffect(() => {
         async function carregarEvento() {
             try {
@@ -113,15 +115,19 @@ function EventoDetalhe() {
                 )}
             </section>
 
-            {/* NOVO (desafio da Aula 9): exclusão pelo portal */}
-            <button
-                type="button"
-                className="botao botao-perigo"
-                onClick={excluir}
-                disabled={excluindo}
-            >
-                {excluindo ? "Excluindo..." : "Excluir evento"}
-            </button>
+            {/* NOVO (desafio da Aula 9): exclusão pelo portal
+                ALTERADO (Aula 12, Etapa 3): o botão só aparece para o ADMIN.
+                Isto é experiência, não segurança: quem proíbe é a API (403) */}
+            {usuario?.perfil === "ADMIN" && (
+                <button
+                    type="button"
+                    className="botao botao-perigo"
+                    onClick={excluir}
+                    disabled={excluindo}
+                >
+                    {excluindo ? "Excluindo..." : "Excluir evento"}
+                </button>
+            )}
         </article>
     );
 }

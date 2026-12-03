@@ -27,8 +27,10 @@ export async function excluirEvento(id) {
 }
 
 // NOVO (Aula 10, Etapa 4): POST /eventos/:id/inscricoes -> a inscrição criada
-export async function inscrever(eventoId, inscricao) {
-  const resposta = await api.post(`/eventos/${eventoId}/inscricoes`, inscricao);
+// ALTERADO (Aula 12): sem corpo — quem se inscreve é o dono do token,
+// que o interceptor anexa ao pedido
+export async function inscrever(eventoId) {
+  const resposta = await api.post(`/eventos/${eventoId}/inscricoes`);
   return resposta.data;
 }
 
