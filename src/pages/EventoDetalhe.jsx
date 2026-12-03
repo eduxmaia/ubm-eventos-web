@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useParams, Link } from "react-router";
+import { useNavigate, useParams, Link } from "react-router";
 import axios from "axios";
 function EventoDetalhe() {
     const { id } = useParams(); // /eventos/3 -> id === "3" (string!)
@@ -7,6 +7,8 @@ function EventoDetalhe() {
     const [evento, setEvento] = useState(null);
     const [carregando, setCarregando] = useState(true);
     const [erro, setErro] = useState(false);
+    const [excluindo, setExcluindo] = useState(false); // trava o botão durante o DELETE
+    const navigate = useNavigate(); // navegar por código depois de excluir
     useEffect(() => {
         async function carregarEvento() {
             try {
@@ -22,6 +24,27 @@ function EventoDetalhe() {
         }
         carregarEvento();
     }, [id]); // <- mudou o id na URL? busca de novo
+
+    // apaga o evento na API e volta para a lista
+    async function excluir() {
+        // ação destrutiva: sempre pede confirmação antes
+        const confirmou = window.confirm(
+            `Excluir o evento "${evento.titulo}"? Esta ação não pode ser desfeita.`
+        );
+        if (!confirmou) return; // o usuário desistiu: nada acontece
+
+        setExcluindo(true); // desabilita o botão: evita dois DELETE seguidos
+        try {
+            // 204: o evento foi apagado (a resposta não tem corpo)
+            await axios.delete(`http://localhost:3001/eventos/${id}`);
+            navigate("/"); // volta à lista; o card já não existe
+        } catch {
+            // 404 (apagado em outra aba) ou API fora do ar
+            window.alert("Não foi possível excluir o evento. Tente novamente.");
+            setExcluindo(false); // libera o botão para nova tentativa
+        }
+    }
+
     if (carregando) {
         return <p className="aviso">Carregando evento...</p>;
     }
@@ -42,6 +65,15 @@ function EventoDetalhe() {
             <p className="detalhe-info"><strong>Data:</strong> {evento.data}</p>
             <p className="detalhe-info"><strong>Local:</strong> {evento.local}</p>
             <p className="detalhe-vagas">{evento.vagas} vagas disponíveis</p>
+            {/* NOVO (desafio da Aula 9): exclusão pelo portal */}
+            <button
+                type="button"
+                className="botao botao-perigo"
+                onClick={excluir}
+                disabled={excluindo}
+            >
+                {excluindo ? "Excluindo..." : "Excluir evento"}
+            </button>
         </article>
     );
 }

@@ -222,3 +222,10 @@
   border-radius: 8px;
   color: #7a271a;
 }
+
+/* NOVO (desafio da Aula 9): variação destrutiva do .botao */
+/* reaproveita .botao e troca só a cor: vermelho avisa que a ação não tem volta */
+.botao-perigo {
+  margin-top: 16px;
+  background: #b42318;
+}
