@@ -548,3 +548,25 @@
   opacity: 0.6;
   cursor: not-allowed;
 }
+
+/* ================= DESAFIO (Aula 12): cancelar inscrição ================= */
+/* um botão com cara de link vermelho, alinhado à direita do item */
+.botao-cancelar {
+  border: 1px solid #fecaca;
+  background: #fff;
+  color: #b91c1c;
+  font-weight: 600;
+  font-size: 0.85rem;
+  padding: 6px 12px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.botao-cancelar:hover {
+  background: #fef2f2;
+}
+
+.botao-cancelar:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

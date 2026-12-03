@@ -1,7 +1,8 @@
 // src/pages/MinhasInscricoes.jsx — o painel do aluno: atende a /minhas-inscricoes (NOVO, Aula 12)
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
-import { listarMinhasInscricoes } from "../servicos/conta";
+import { listarMinhasInscricoes, cancelarInscricao } from "../servicos/conta";
+import { mensagensDeErro } from "../servicos/api";
 import { useSessao } from "../contexto/SessaoContext";
 
 // "2026-11-19T21:40:12.345Z" -> "19/11/2026"
@@ -15,6 +16,7 @@ function MinhasInscricoes() {
   const [inscricoes, setInscricoes] = useState([]);
   const [carregando, setCarregando] = useState(true);
   const [erro, setErro] = useState(false);
+  const [cancelando, setCancelando] = useState(null); // o id em cancelamento (ou null)
 
   // os três estados de sempre (Aula 5): carregando, erro, sucesso
   useEffect(() => {
@@ -30,6 +32,26 @@ function MinhasInscricoes() {
     }
     carregarInscricoes();
   }, []);
+
+  // DESAFIO (Aula 12): cancela uma inscrição e a retira da lista sem F5
+  async function cancelar(inscricao) {
+    const confirmou = window.confirm(
+      `Cancelar a inscrição em "${inscricao.evento.titulo}"?`
+    );
+    if (!confirmou) return;
+    setCancelando(inscricao.id);
+    try {
+      await cancelarInscricao(inscricao.id); // 204
+      // forma funcional do set: filtra a lista ANTERIOR
+      setInscricoes((anteriores) =>
+        anteriores.filter((item) => item.id !== inscricao.id)
+      );
+    } catch (erro) {
+      window.alert(mensagensDeErro(erro).join("\n")); // 401, 404...
+    } finally {
+      setCancelando(null);
+    }
+  }
 
   if (carregando) {
     return <p className="aviso">Carregando as suas inscrições...</p>;
@@ -56,6 +78,14 @@ function MinhasInscricoes() {
                 <span>{inscricao.evento.data} — {inscricao.evento.local}</span>
               </div>
               <small>Inscrição feita em {formatarData(inscricao.criadaEm)}</small>
+              <button
+                type="button"
+                className="botao-cancelar"
+                onClick={() => cancelar(inscricao)}
+                disabled={cancelando === inscricao.id}
+              >
+                {cancelando === inscricao.id ? "Cancelando..." : "Cancelar inscrição"}
+              </button>
             </li>
           ))}
         </ul>
