@@ -17,5 +17,10 @@ export default defineConfig([
       globals: globals.browser,
       parserOptions: { ecmaFeatures: { jsx: true } },
     },
+    rules: {
+      // Aula 12: o SessaoContext exporta o provedor e o hook useSessao.
+      // O roteiro prevê este aviso (não erro) de Fast Refresh.
+      'react-refresh/only-export-components': 'warn',
+    },
   },
 ])
