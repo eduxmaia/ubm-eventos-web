@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate, useParams, Link } from "react-router";
 // ALTERADO (Aula 10): as duas funções do serviço no lugar do axios
 import { buscarEvento, excluirEvento } from "../servicos/eventos";
+import FormularioInscricao from "../components/FormularioInscricao"; // NOVO (Aula 10)
 function EventoDetalhe() {
     const { id } = useParams(); // /eventos/3 -> id === "3" (string!)
     // UM objeto, não uma lista: antes de chegar, não existe -> null
@@ -45,6 +46,16 @@ function EventoDetalhe() {
         }
     }
 
+    // NOVO (Aula 10): o formulário chama esta função quando a API responde 201
+    function registrarInscricao() {
+        // forma funcional do set: o novo evento é calculado a partir do ANTERIOR
+        setEvento((anterior) => ({
+            ...anterior,
+            inscritos: anterior.inscritos + 1,
+            vagasRestantes: anterior.vagasRestantes - 1,
+        }));
+    }
+
     if (carregando) {
         return <p className="aviso">Carregando evento...</p>;
     }
@@ -64,7 +75,21 @@ function EventoDetalhe() {
             <h2>{evento.titulo}</h2>
             <p className="detalhe-info"><strong>Data:</strong> {evento.data}</p>
             <p className="detalhe-info"><strong>Local:</strong> {evento.local}</p>
-            <p className="detalhe-vagas">{evento.vagas} vagas disponíveis</p>
+            {/* ALTERADO (Aula 10): as vagas que SOBRAM, calculadas pela API */}
+            <p className="detalhe-vagas">
+                {evento.vagasRestantes} de {evento.vagas} vagas disponíveis
+            </p>
+
+            {/* NOVO (Aula 10): a inscrição */}
+            <section className="inscricao">
+                <h3>Inscreva-se</h3>
+                <FormularioInscricao
+                    eventoId={evento.id}
+                    esgotado={evento.vagasRestantes <= 0}
+                    aoInscrever={registrarInscricao}
+                />
+            </section>
+
             {/* NOVO (desafio da Aula 9): exclusão pelo portal */}
             <button
                 type="button"

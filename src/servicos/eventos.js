@@ -25,3 +25,9 @@ export async function criarEvento(evento) {
 export async function excluirEvento(id) {
   await api.delete(`/eventos/${id}`);
 }
+
+// NOVO (Aula 10, Etapa 4): POST /eventos/:id/inscricoes -> a inscrição criada
+export async function inscrever(eventoId, inscricao) {
+  const resposta = await api.post(`/eventos/${eventoId}/inscricoes`, inscricao);
+  return resposta.data;
+}
